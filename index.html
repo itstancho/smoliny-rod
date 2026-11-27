@@ -746,7 +746,7 @@ function highlightYears(root){
 let bookAnchor=null;
 Promise.all([fetch("book.html").then(r=>r.text()),fetch("places.html").then(r=>r.text()).catch(()=>"")]).then(([t,pl])=>{
   const body=document.getElementById("bookbody");
-  body.innerHTML=t.replace(/<style>[\s\S]*?<\/style>/ig,"")+(pl?'<div class="partsep">Места, откуда наши предки</div>'+pl:"");
+  body.innerHTML=t.replace(/<style>[\s\S]*?<\/style>/ig,"")+(pl?'<div class="partsep">Места, откуда родом наши предки</div>'+pl:"");
   try{highlightYears(body);}catch(e){}
   const toc=document.getElementById("toc");
   let tocGroup="";
