@@ -29,7 +29,7 @@ for(let it=0;it<12;it++){for(const k of ids){if(PN[k].s||!male(BIO[k].t||''))con
  for(const k of ids){if(PN[k].s)continue;const f=fatherOf(k);if(!f||!PN[f].s)continue;const base=mascSur(PN[f].s);PN[k].s=fem(BIO[k].t||'')?femSur(base):base;}}
 const name=(k)=>PN[k].g+' /'+PN[k].s+'/';
 const L=[];const out=(x)=>L.push(x);
-out('0 HEAD');out('1 SOUR SMOLINY_ROD');out('2 NAME Родословная Вожовых, Кольцовых и Смолиных');out('1 GEDC');out('2 VERS 5.5.1');out('2 FORM LINEAGE-LINKED');out('1 CHAR UTF-8');out('1 LANG Russian');
+out('0 HEAD');out('1 SOUR SMOLINY_ROD');out('2 NAME Родословная Смолиных — Вожовых');out('1 GEDC');out('2 VERS 5.5.1');out('2 FORM LINEAGE-LINKED');out('1 CHAR UTF-8');out('1 LANG Russian');
 out('1 NOTE Составлено по материалам исследования, октябрь 2026. Сайт: https://smoliny-rod.pages.dev');
 const wrap=(lvl,tag,text)=>{const lines=String(text).split('\n');let first=true;for(const ln of lines){let rest=ln;let t=first?tag:'CONT';first=false;
   while(rest.length>200){out(lvl+' '+t+' '+rest.slice(0,200));rest=rest.slice(200);t='CONC';lvl=lvl;}out(lvl+' '+t+' '+rest);if(t==='CONC'){} } };
