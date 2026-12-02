@@ -38,6 +38,17 @@ for(const r of D.rels){
     parentsOf(r.a).forEach(p=>T.links.push([r.b, p, 0]));
   }
 }
+/* исправления семьи у существующих людей: ФИО, годы, основные сведения */
+D.over = D.over || {};
+const ORIG = {};
+for(const [c,o] of Object.entries(D.over)){
+  if(!BIO[c] || D.people[c]) continue;
+  ORIG[c] = {t:BIO[c].t, y:BIO[c].y, l:(BIO[c].l||[]).slice()};
+  if(o.t) BIO[c].t = o.t;
+  if(o.y!==undefined) BIO[c].y = o.y;
+  if(Array.isArray(o.l)) BIO[c].l = o.l.slice();
+}
+const BASEL = {}; Object.keys(BIO).forEach(c=>BASEL[c]=(BIO[c].l||[]).slice());
 for(const [c,arr] of Object.entries(D.notes||{})){
   if(!BIO[c]) continue;
   BIO[c].l = (BIO[c].l||[]).concat(arr.map(x=>"Записано семьёй: "+x.text));
@@ -117,6 +128,34 @@ window.feEdit = function(c){
     if(save()) reloadTo(c);
   };
 };
+const esc = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const cleanML = s => String(s||"").split(/\r?\n/).map(x=>x.replace(/[<>]/g,"").trim()).filter(Boolean);
+function splitY(y){ y=String(y||"").trim(); if(y==="—") return ["",""]; const m=y.match(/^(.*?)\s*—\s*(.*)$/); return m?[m[1].trim(),m[2].trim()]:[y,""]; }
+function joinY(a,b){ return a&&b ? a+" — "+b : a ? a+" —" : b ? "— "+b : ""; }
+window.feFix = function(c){
+  const b=BIO[c]; if(!b) return;
+  const [by,dy]=splitY(b.y);
+  show(`<h3>Исправить сведения</h3><div class="dmeta">${esc(b.t)}</div><div class="fe-form">
+   <label>Фамилия, имя, отчество</label><input id="fe-t" value="${esc(b.t)}">
+   <div class="row2"><div><label>Рождение (год или дата)</label><input id="fe-by" value="${esc(by)}" placeholder="1902 или ок. 1850"></div>
+   <div><label>Смерть</label><input id="fe-dy" value="${esc(dy)}" placeholder="если есть"></div></div>
+   <label>Основные сведения — каждый факт с новой строки</label>
+   <textarea id="fe-l" style="min-height:220px">${esc((BASEL[c]||[]).join("\n"))}</textarea>
+   <p style="font-size:14px;color:var(--muted);margin-top:6px">Чтобы год встал слева, начните строку с года и тире: «1925 — переехали в Дубну».${D.over[c]?"":" Исходный текст исследования сохранится — его можно будет вернуть кнопкой «Вернуть как было»."}</p>
+   <div class="fe-bar"><button class="fe-btn main" id="fe-ok">Сохранить</button><button class="fe-btn del" onclick="closeDr()">Отмена</button></div></div>`);
+  document.getElementById("fe-ok").onclick = ()=>{
+    const t=val("fe-t"); if(!t){ alert("Впишите имя."); return; }
+    const o0=ORIG[c]||{t:b.t,y:b.y,l:BASEL[c]||[]};
+    const o={t, y:joinY(val("fe-by"),val("fe-dy")), l:cleanML((document.getElementById("fe-l")||{}).value), d:today()};
+    if(o.t===o0.t && o.y===(o0.y||"") && JSON.stringify(o.l)===JSON.stringify(o0.l)){ if(D.over[c]){ delete D.over[c]; if(save()) reloadTo(c); } else closeDr(); return; }
+    D.over[c]=o; if(save()) reloadTo(c);
+  };
+};
+window.feRevert = function(c){
+  if(!D.over[c]) return;
+  if(!confirm("Вернуть сведения о «"+BIO[c].t+"» к тексту исследования? Ваши исправления у этого человека будут удалены.")) return;
+  delete D.over[c]; if(save()) reloadTo(c);
+};
 window.feDel = function(c){
   const p=D.people[c]; if(!p) return;
   if(!confirm("Удалить «"+p.t+"» из древа? Это действие нельзя отменить.")) return;
@@ -171,7 +210,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
     if(!BIO[code]) return;
     const drin=document.getElementById("drin");
     const mine=!!D.people[code];
-    if(mine){ const h=drin.querySelector("h3"); if(h) h.insertAdjacentHTML("beforeend",'<span class="fe-tag">добавлено семьёй</span>'); }
+    const fixed=!mine && !!D.over[code];
+    if(mine||fixed){ const h=drin.querySelector("h3"); if(h) h.insertAdjacentHTML("beforeend",`<span class="fe-tag">${mine?"добавлено семьёй":"исправлено семьёй"}</span>`); }
     let notes="";
     (D.notes[code]||[]).forEach((n,i)=>{ notes+=`<div class="dsrc">Заметка семьи (${n.d}): ${n.text} <a onclick="feDelNote('${code}',${i})">удалить</a></div>`; });
     const sibs=D.rels.filter(r=>r.k==="sib"&&r.a===code&&!NODE[code]).map(r=>r.b).filter(c=>BIO[c]);
@@ -179,7 +219,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     drin.insertAdjacentHTML("beforeend", sibH+notes+`<div class="fe-bar">
       <button class="fe-btn main" onclick="feAdd('${code}')">＋ Родственник</button>
       ${mine?`<button class="fe-btn" onclick="feEdit('${code}')">Изменить</button><button class="fe-btn del" onclick="feDel('${code}')">Удалить</button>`
-            :`<button class="fe-btn" onclick="feNote('${code}')">＋ Заметка</button>`}</div>`);
+            :`<button class="fe-btn" onclick="feFix('${code}')">✎ Исправить</button><button class="fe-btn" onclick="feNote('${code}')">＋ Заметка</button>${fixed?`<button class="fe-btn del" onclick="feRevert('${code}')">Вернуть как было</button>`:""}`}</div>`);
   };
 
   // вкладка «Дополнить древо»
@@ -190,9 +230,12 @@ document.addEventListener("DOMContentLoaded", ()=>{
      <button class="fe-btn" onclick="feEdit('${c}')">Изменить</button><button class="fe-btn del" onclick="feDel('${c}')">Удалить</button></li>`).join("");
   const nlist=Object.entries(D.notes).flatMap(([c,arr])=>arr.map((n,i)=>`<li><a onclick="open('${c}')">${BIO[c]?BIO[c].t:c}</a><span class="m">${n.text}</span>
      <button class="fe-btn del" onclick="feDelNote('${c}',${i})">Удалить</button></li>`)).join("");
+  const olist=Object.entries(D.over).filter(([c])=>BIO[c]&&!D.people[c]).map(([c,o])=>`<li><a onclick="open('${c}')">${BIO[c].t}</a><span class="m">${BIO[c].y||""}${o.d?" · исправлено "+o.d:""}</span>
+     <button class="fe-btn" onclick="feFix('${c}')">Изменить</button><button class="fe-btn del" onclick="feRevert('${c}')">Вернуть как было</button></li>`).join("");
   pane.innerHTML=`<div class="lead" style="max-width:820px">
     <h2 style="margin-bottom:10px">Дополнить древо</h2>
     <p>Сюда можно вписать новых родственников: жён и мужей, детей, внуков, а также братьев, сестёр и родителей любого человека в древе. Откройте карточку человека (на вкладке «Древо» нажмите на его имя) и нажмите <b>«＋ Родственник»</b>. К любому человеку можно добавить и <b>заметку</b> — семейный рассказ или уточнение.</p>
+    <p>Сведения о людях, которые уже есть в древе, можно <b>исправить</b>: в карточке нажмите <b>«✎ Исправить»</b> — поменяйте ФИО, годы жизни и основные сведения. Текст исследования не теряется: кнопка <b>«Вернуть как было»</b> восстановит его.</p>
     <p>Жёны, мужья, дети и внуки Александра и Никиты появляются в блоке <b>«Новое поколение»</b> над древом. Остальные — в карточках и в кружках «братья и сёстры» у людей на древе.</p>
     <div class="fe-warn"><b>Важно.</b> Записи хранятся только в этом браузере на этом компьютере. Чтобы их не потерять, после изменений нажимайте <b>«Сохранить копию записей»</b> и храните файл, например, на флешке или в облаке. На другом компьютере копию можно загрузить кнопкой «Загрузить копию».${storeOk?"":" <br><b>Сейчас браузер не даёт сохранять записи</b> — откройте сайт в Google Chrome или сохраните копию сразу после изменений."}</div>
     <div class="fe-bar">
@@ -204,6 +247,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     <h3 style="margin-top:22px">Добавленные люди ${Object.keys(D.people).length?"("+Object.keys(D.people).length+")":""}</h3>
     ${list?`<ul class="fe-list">${list}</ul>`:`<p style="color:var(--muted)">Пока никого. Начните с карточки Александра или Никиты.</p>
       <div class="fe-bar"><button class="fe-btn main" onclick="open('alexander_d')">Карточка Александра</button><button class="fe-btn main" onclick="open('nikita_d')">Карточка Никиты</button></div>`}
+    ${olist?`<h3 style="margin-top:18px">Исправленные сведения (${Object.keys(D.over).length})</h3><ul class="fe-list">${olist}</ul>`:""}
     ${nlist?`<h3 style="margin-top:18px">Заметки семьи</h3><ul class="fe-list">${nlist}</ul>`:""}
   </div>`;
   const last=document.querySelector(".pane:last-of-type"); (last||document.body).insertAdjacentElement("afterend",pane);
