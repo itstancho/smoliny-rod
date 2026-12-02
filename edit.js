@@ -10,7 +10,7 @@ const KEY = "smoliny-rod-family-v1";
 const ROOTS = ["alexander_d","nikita_d"];
 let storeOk = true;
 function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)||"null"); if(j && j.people) return j; }catch(e){ storeOk=false; } return {people:{}, rels:[], notes:{}}; }
-function save(){ D.updated = new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(D)); return true; }catch(e){ storeOk=false; return false; } }
+function save(){ D.updated = new Date().toISOString(); try{ localStorage.setItem(KEY, JSON.stringify(D)); if(localStorage.getItem(KEY)) return true; }catch(e){} storeOk=false; alert("Браузер не дал сохранить запись (так бывает в режиме «инкогнито», во встроенном браузере Telegram/WhatsApp или если сайт открыт прямо с Google Диска). Откройте сайт в обычном окне Google Chrome или Safari и попробуйте ещё раз."); return false; }
 const D = load();
 window.FAM_DATA = D;
 
@@ -105,7 +105,7 @@ window.feAdd = function(anchor){
     else if(rel==="wife"||rel==="husband") D.rels.push({k:"spouse",a:anchor,b:c});
     else if(rel==="father"||rel==="mother") D.rels.push({k:"child",a:anchor,b:c});
     else D.rels.push({k:"sib",a:anchor,b:c});
-    save(); reloadTo(c);
+    if(save()) reloadTo(c);
   };
 };
 window.feEdit = function(c){
@@ -114,14 +114,14 @@ window.feEdit = function(c){
   document.getElementById("fe-ok").onclick = ()=>{
     const t=val("fe-t"); if(!t){ alert("Впишите имя."); return; }
     Object.assign(p,{t, by:val("fe-by"), dy:val("fe-dy"), place:val("fe-pl"), note:val("fe-nt"), sx:val("fe-sx")||p.sx});
-    save(); reloadTo(c);
+    if(save()) reloadTo(c);
   };
 };
 window.feDel = function(c){
   const p=D.people[c]; if(!p) return;
   if(!confirm("Удалить «"+p.t+"» из древа? Это действие нельзя отменить.")) return;
   delete D.people[c]; D.rels=D.rels.filter(r=>r.a!==c&&r.b!==c); delete D.notes[c];
-  save(); reloadTo("");
+  if(save()) reloadTo("");
 };
 window.feNote = function(c){
   show(`<h3>Добавить заметку</h3><div class="dmeta">${BIO[c].t}</div><div class="fe-form">
@@ -130,12 +130,12 @@ window.feNote = function(c){
   document.getElementById("fe-ok").onclick = ()=>{
     const text=val("fe-nt"); if(!text) return;
     (D.notes[c]=D.notes[c]||[]).push({text, d:new Date().toISOString().slice(0,10)});
-    save(); reloadTo(c);
+    if(save()) reloadTo(c);
   };
 };
 window.feDelNote = function(c,i){
   if(!confirm("Удалить заметку?")) return;
-  D.notes[c].splice(i,1); if(!D.notes[c].length) delete D.notes[c]; save(); reloadTo("");
+  D.notes[c].splice(i,1); if(!D.notes[c].length) delete D.notes[c]; if(save()) reloadTo("");
 };
 
 /* ── файлы: .ged, копия, загрузка копии ── */
