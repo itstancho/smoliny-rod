@@ -17,6 +17,15 @@ window.FAM_DATA = D;
 const clean = s => String(s||"").replace(/[<>&"]/g,"").trim();
 const isF = c => (D.people[c]||{}).sx==="F";
 
+/* другие родственники: код, подпись, пол («Кем приходится» к человеку, из карточки которого добавляют) */
+const RELX = [["grandson","Внук","M"],["granddaughter","Внучка","F"],["grandfather","Дедушка","M"],["grandmother","Бабушка","F"],
+  ["nephew","Племянник","M"],["niece","Племянница","F"],["uncle","Дядя","M"],["aunt","Тётя","F"],
+  ["cousin_m","Двоюродный брат","M"],["cousin_f","Двоюродная сестра","F"],
+  ["son_in_law","Зять (муж дочери или сестры)","M"],["daughter_in_law","Невестка (жена сына или брата)","F"],
+  ["father_in_law","Тесть или свёкор","M"],["mother_in_law","Тёща или свекровь","F"],
+  ["brother_in_law","Шурин, деверь, свояк","M"],["sister_in_law","Золовка, свояченица","F"],
+  ["godfather","Крёстный","M"],["godmother","Крёстная","F"],
+  ["other_m","Другой родственник","M"],["other_f","Другая родственница","F"]];
 /* ── вливаем добавления в данные сайта ── */
 const NODE = {}; T.nodes.forEach(n=>NODE[n.c]=n);
 const parentsOf = c => T.links.filter(l=>l[0]===c && !l[2]).map(l=>l[1]);
@@ -32,6 +41,10 @@ for(const r of D.rels){
   if(!BIO[r.a]||!BIO[r.b]) continue;
   if(r.k==="child") T.links.push([r.a, r.b, 0]);            // a — ребёнок, b — родитель
   else if(r.k==="spouse") T.pairs.push([r.a, r.b]);
+  else if(r.k==="rel"){                                     // b — другой родственник человека a (племянник, внук, тётя…)
+    const lb=(RELX.find(x=>x[0]===r.r)||[0,r.lab||"родственник"])[1];
+    const L=BIO[r.b].l=(BIO[r.b].l||[]); L.push("Приходится: "+lb.toLowerCase()+" — "+BIO[r.a].t+".");
+  }
   else if(r.k==="sib"){                                      // b — новый брат/сестра человека a
     const n=NODE[r.a];
     if(n){ n.sib = n.sib && !n.sib.q ? n.sib : {c:[]}; if(!n.sib.c.includes(r.b)) n.sib.c.push(r.b); }
@@ -85,10 +98,12 @@ let seq = Date.now();
 const newCode = () => "u"+(seq++).toString(36);
 
 function form(title, sub, p, withRel, spouses){
-  const opts = REL.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  const opts = `<optgroup label="Ближайшие — встают в древо">`+REL.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")+`</optgroup>`+
+    `<optgroup label="Другие родственники — отмечаются в карточке">`+RELX.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")+`</optgroup>`;
   const sp = (spouses||[]).map(c=>`<option value="${c}">${BIO[c].t}</option>`).join("");
   return `<h3>${title}</h3><div class="dmeta">${sub}</div><div class="fe-form">
    ${withRel?`<label>Кем приходится</label><select id="fe-rel" onchange="var x=document.getElementById('fe-sp-w');if(x)x.style.display=/son|daughter/.test(this.value)?'':'none'">${opts}</select>`:""}
+   ${withRel?`<p style="font-size:13.5px;color:var(--muted);margin-top:6px">Детей брата или сестры удобнее добавлять из карточки самого брата или сестры: «＋ Родственник» → «Сын» или «Дочь» — тогда связь будет полной. Внуков — так же, из карточки сына или дочери.</p>`:""}
    ${withRel&&sp?`<div id="fe-sp-w"><label>Второй родитель</label><select id="fe-sp">${sp}<option value="">не указывать</option></select></div>`:""}
    <label>Фамилия, имя, отчество</label><input id="fe-t" value="${p.t||""}" placeholder="например, Анна Сергеевна Смолина">
    <div class="row2"><div><label>Год рождения</label><input id="fe-by" value="${p.by||""}" placeholder="1990"></div>
@@ -107,7 +122,7 @@ window.feAdd = function(anchor){
   show(form("Добавить родственника", "к человеку: "+BIO[anchor].t, {}, true, spouses));
   document.getElementById("fe-ok").onclick = ()=>{
     const t=val("fe-t"); if(!t){ alert("Впишите имя."); return; }
-    const rel=val("fe-rel"), sx=REL.find(r=>r[0]===rel)[2], c=newCode();
+    const rel=val("fe-rel"), rx=REL.find(r=>r[0]===rel)||RELX.find(r=>r[0]===rel), sx=rx[2], c=newCode();
     D.people[c]={t, by:val("fe-by"), dy:val("fe-dy"), place:val("fe-pl"), note:val("fe-nt"), sx};
     if(rel==="son"||rel==="daughter"){
       D.rels.push({k:"child",a:c,b:anchor});
@@ -115,7 +130,8 @@ window.feAdd = function(anchor){
     }
     else if(rel==="wife"||rel==="husband") D.rels.push({k:"spouse",a:anchor,b:c});
     else if(rel==="father"||rel==="mother") D.rels.push({k:"child",a:anchor,b:c});
-    else D.rels.push({k:"sib",a:anchor,b:c});
+    else if(rel==="brother"||rel==="sister") D.rels.push({k:"sib",a:anchor,b:c});
+    else D.rels.push({k:"rel",a:anchor,b:c,r:rel,lab:rx[1]});
     if(save()) reloadTo(c);
   };
 };
@@ -215,7 +231,9 @@ document.addEventListener("DOMContentLoaded", ()=>{
     let notes="";
     (D.notes[code]||[]).forEach((n,i)=>{ notes+=`<div class="dsrc">Заметка семьи (${n.d}): ${n.text} <a onclick="feDelNote('${code}',${i})">удалить</a></div>`; });
     const sibs=D.rels.filter(r=>r.k==="sib"&&r.a===code&&!NODE[code]).map(r=>r.b).filter(c=>BIO[c]);
-    const sibH=sibs.length?`<div class="fam"><div><b>Братья и сёстры:</b> ${sibs.map(c=>`<a onclick="open('${c}')">${BIO[c].t}</a>`).join(", ")}</div></div>`:"";
+    const oth=D.rels.filter(r=>r.k==="rel"&&r.a===code&&BIO[r.b]);
+    const othH=oth.length?`<div class="fam"><div><b>Другие родственники:</b> ${oth.map(r=>`${((RELX.find(x=>x[0]===r.r)||[0,r.lab||""])[1]).replace(/ \(.*\)$/,"").toLowerCase()} — <a onclick="open('${r.b}')">${BIO[r.b].t}</a>`).join("; ")}</div></div>`:"";
+    const sibH=(sibs.length?`<div class="fam"><div><b>Братья и сёстры:</b> ${sibs.map(c=>`<a onclick="open('${c}')">${BIO[c].t}</a>`).join(", ")}</div></div>`:"")+othH;
     drin.insertAdjacentHTML("beforeend", sibH+notes+`<div class="fe-bar">
       <button class="fe-btn main" onclick="feAdd('${code}')">＋ Родственник</button>
       ${mine?`<button class="fe-btn" onclick="feEdit('${code}')">Изменить</button><button class="fe-btn del" onclick="feDel('${code}')">Удалить</button>`
@@ -234,9 +252,10 @@ document.addEventListener("DOMContentLoaded", ()=>{
      <button class="fe-btn" onclick="feFix('${c}')">Изменить</button><button class="fe-btn del" onclick="feRevert('${c}')">Вернуть как было</button></li>`).join("");
   pane.innerHTML=`<div class="lead" style="max-width:820px">
     <h2 style="margin-bottom:10px">Дополнить древо</h2>
-    <p>Сюда можно вписать новых родственников: жён и мужей, детей, внуков, а также братьев, сестёр и родителей любого человека в древе. Откройте карточку человека (на вкладке «Древо» нажмите на его имя) и нажмите <b>«＋ Родственник»</b>. К любому человеку можно добавить и <b>заметку</b> — семейный рассказ или уточнение.</p>
+    <p>Сюда можно вписать новых родственников: жён и мужей, детей, внуков, братьев, сестёр и родителей любого человека в древе, а также других родственников: племянников, внуков, дядь и тёть, двоюродных, зятьёв и невесток, крёстных. Откройте карточку человека (на вкладке «Древо» нажмите на его имя) и нажмите <b>«＋ Родственник»</b>. К любому человеку можно добавить и <b>заметку</b> — семейный рассказ или уточнение.</p>
     <p>Сведения о людях, которые уже есть в древе, можно <b>исправить</b>: в карточке нажмите <b>«✎ Исправить»</b> — поменяйте ФИО, годы жизни и основные сведения. Текст исследования не теряется: кнопка <b>«Вернуть как было»</b> восстановит его.</p>
-    <p>Жёны, мужья, дети и внуки Александра и Никиты появляются в блоке <b>«Новое поколение»</b> над древом. Остальные — в карточках и в кружках «братья и сёстры» у людей на древе.</p>
+    <p>Жёны, мужья, дети и внуки Александра и Никиты появляются в блоке <b>«Новое поколение»</b> над древом. Остальные — в карточках и в кружках «братья и сёстры» у людей на древе. Другие родственники (племянник, тётя и т. д.) отмечаются в карточке того, к кому их добавили.</p>
+    <p>Если человек добавлен дважды (например, его уже вписал кто-то из родных), откройте лишнюю запись и нажмите <b>«Удалить»</b> — или удалите её из списка ниже.</p>
     <div class="fe-warn"><b>Важно.</b> Записи хранятся только в этом браузере на этом компьютере. Чтобы их не потерять, после изменений нажимайте <b>«Сохранить копию записей»</b> и храните файл, например, на флешке или в облаке. На другом компьютере копию можно загрузить кнопкой «Загрузить копию».${storeOk?"":" <br><b>Сейчас браузер не даёт сохранять записи</b> — откройте сайт в Google Chrome или сохраните копию сразу после изменений."}</div>
     <div class="fe-bar">
       <button class="fe-btn main" onclick="feBackup()">Сохранить копию записей</button>
@@ -266,7 +285,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
     return h?`<ul>${h}</ul>`:"";
   }
   const ng=ROOTS.filter(r=>BIO[r]).map(r=>{ const b=branch(r,new Set()); return b?`<div class="ng"><h4>${lnk(r)}</h4>${b}</div>`:""; }).join("");
-  const tb=document.getElementById("treebox1");
+  const tb=document.querySelector("#p-tree .orient")||document.getElementById("treebox1");
   if(tb){ const d=document.createElement("div"); d.id="newgen";
     d.innerHTML=(ng?`<h3 style="margin:6px 0 10px">Новое поколение</h3>${ng}`:"")+
       `<div class="fe-bar" style="margin:0 0 10px"><button class="fe-btn" onclick="showPane('fam')">✎ Дополнить древо</button></div>`;

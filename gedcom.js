@@ -6,6 +6,7 @@ for(const [a,b] of T.pairs){spouse.add(a+'|'+b);inc.add(a);inc.add(b);}
 for(const n of T.nodes){inc.add(n.c);if(n.sib)for(const c of n.sib.c){inc.add(c);if(!parents[c]&&parents[n.c])parents[c]=parents[n.c].slice();}}
 // T.sibs: possibly extra sibling groups
 if(Array.isArray(T.sibs))for(const g of T.sibs){const list=g.c||g;const anchor=g.of||null;if(anchor&&Array.isArray(list))for(const c of list){inc.add(c);if(!parents[c]&&parents[anchor])parents[c]=parents[anchor].slice();}}
+for(const k in BIO)if(BIO[k]&&BIO[k].fam)inc.add(k); // добавленные семьёй, в т.ч. «другие родственники» без прямой связи
 const ids=[...inc].filter(k=>BIO[k]);const id={};ids.forEach((k,i)=>id[k]='@I'+(i+1)+'@');
 const male0=(t)=>/(ович|евич|ич)\b/.test(t)||/^(Яков|Иван|Сергей|Семён|Павел|Матвей|Архип|Никита|Николай|Михаил|Дмитрий|Константин|Александр|Анатолий|Юрий|Алексей|Виктор|Вениамин|Пётр|Андрей|Григорий|Аггей|Яким|Онисим|Кондратий|Фаддей|Венедикт|Кирилл|Стефан|Филипп|Аким|Максим|Тихон|Савва|Диомид|Степан|Анфим|Геннадий|Фёдор|Илия|Алексий|Терентий|Иосиф|Василий|Феодор|Георгий|Игнатий|Иоанн|Димитрий|Арсений|Гервасий|Агапий|Сергий)/.test(t);
 const fem0=(t)=>/(овна|евна|ична|инична)\b/.test(t)||/^(Мария|Анна|Наталья|Валентина|Галина|Матрона|Параскева|Клавдия|Ксения|Евдокия|Татиана|Васса|Екатерина|Феодосия|Таисия|Антонина|Евгения|Лидия|Нина|Александра|Софья|София|Домна|Марья|Акулина|Соломония|Матрена|Глафира|Глике|Ирина|Феодора|Пелаг|Агафья|Анастасия)/.test(t);

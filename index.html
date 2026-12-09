@@ -42,6 +42,20 @@ body{background:var(--bg);color:var(--ink);
 .treebox{background:var(--card);border:1px solid var(--line);border-radius:18px;
   padding:26px 18px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .stage{position:relative;margin:0 auto}
+.orient{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--muted)}
+.orient button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 12px;cursor:pointer}
+.orient button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.orient .oh{font-size:13px}
+.hzlab{position:absolute;top:6px;text-align:center;font-size:11px;color:#968b80;line-height:1.2;pointer-events:none}
+.hzlab b{font-size:15px;color:#c3b5a5}
+.gap.hz{white-space:normal;width:62px;text-align:center;line-height:1.1;padding:0 2px}
+.stage .p,.stage path.ln{transition:opacity .15s}
+.stage.dim .p:not(.hl){opacity:.22!important}
+.stage.dim .badge{opacity:.3}
+.stage.dim path.ln:not(.hl){opacity:.25}
+.stage path.ln.hl{stroke:var(--accent);stroke-width:3}
+.stage .p.hl{box-shadow:0 0 0 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.12)}
+
 .stage svg{position:absolute;left:0;top:0;overflow:visible}
 .genlab{position:sticky;left:0;top:0;width:0;height:0;z-index:4;float:left}
 .genlab .gl{position:absolute;left:4px;width:80px;padding:3px 0 3px 6px;background:rgba(255,255,255,.88);
@@ -441,9 +455,10 @@ body{background:var(--bg);color:var(--ink);
 
 <section class="pane" id="p-tree">
   <div class="lead">
-    Одно древо на двоих. Сверху — сыновья <b>Александр</b> и <b>Никита</b>, под ними <b>Наталья</b> и <b>Дмитрий</b>, а дальше вниз по поколениям — родители, деды и бабушки, прадеды. Слева предки Натальи: <b>Вожовы</b> по отцу и <b>Кольцовы</b> по маме. Справа предки Дмитрия: <b>Смолины</b>. Насколько мы уверены в человеке, видно по рамке: <b>яркая</b> — достоверно (90—100%), <b>бледная</b> — установлен, но нужно подтвердить (75—89%), <b>бледная с пунктиром</b> — вероятно (50—74%), <b>почти прозрачная со знаком ?</b> — пока гипотеза. Процент — уверенность во всей цепочке от Александра и Никиты до этого человека; подробно — на вкладке «Достоверность». Пунктирная линия — связь ещё не доказана документом. Боковая родня спрятана в кружки у узлов: <b>сбоку</b> — братья и сёстры, <b>сверху</b> — дети. Нажмите на кружок — откроется список имён, на имя или на узел — карточка человека. Ранние семьи тех же фамилий и мест, пока не присоединённые к роду, — в блоках под древом.
+    Одно древо на двоих. Сверху — сыновья <b>Александр</b> и <b>Никита</b>, под ними <b>Наталья</b> и <b>Дмитрий</b>, а дальше вниз по поколениям — родители, деды и бабушки, прадеды. Слева предки Натальи: <b>Вожовы</b> по отцу и <b>Кольцовы</b> по маме. Справа предки Дмитрия: <b>Смолины</b>. Насколько мы уверены в человеке, видно по рамке: <b>яркая</b> — достоверно (90—100%), <b>бледная</b> — установлен, но нужно подтвердить (75—89%), <b>бледная с пунктиром</b> — вероятно (50—74%), <b>почти прозрачная со знаком ?</b> — пока гипотеза. Процент — уверенность во всей цепочке от Александра и Никиты до этого человека; подробно — на вкладке «Достоверность». Пунктирная линия — связь ещё не доказана документом. Боковая родня спрятана в кружки у узлов: <b>сбоку</b> — братья и сёстры, <b>сверху</b> — дети. Нажмите на кружок — откроется список имён, на имя или на узел — карточка человека. Ранние семьи тех же фамилий и мест, пока не присоединённые к роду, — в блоках под древом. Древо можно развернуть <b>слева направо</b> — кнопка «Вид древа» над схемой; если нажать на человека, подсветится его прямая линия — все предки и потомки до Александра и Никиты.
   </div>
   </div>
+  <div class="orient">Вид древа: <button data-o="v" onclick="setOrient('v')">↓ сверху вниз</button><button data-o="h" onclick="setOrient('h')">→ слева направо</button><span class="oh">Нажмите на человека — подсветится его прямая линия.</span></div>
   <div class="treebox" id="treebox1"><div class="stage" id="stage1"><svg></svg></div></div>
   <div class="scrollhint" id="scrollhint">Древо шире экрана — прокручивается вбок</div>
   <div class="legend">
@@ -485,9 +500,9 @@ body{background:var(--bg);color:var(--ink);
 
 <div class="drawer" id="dr"><button class="dx" onclick="closeDr()">×</button><div id="drin"></div></div>
 
-<script src="people.js?v=0212b"></script>
-<script src="gedcom.js?v=0212b"></script>
-<script src="edit.js?v=0212b"></script>
+<script src="people.js?v=0912a"></script>
+<script src="gedcom.js?v=0912a"></script>
+<script src="edit.js?v=0912a"></script>
 <script>
 const W=140, GAPX=16, ROWH=176, NODEH=72, U=W+GAPX;
 const LINE_OF={}; T.nodes.forEach(n=>LINE_OF[n.c]=n.l);
@@ -502,56 +517,19 @@ const PAD=34, LG=84; /* LG — левое поле под подписи пок�
 const MINR=Math.min(0,...T.nodes.map(n=>n.row));
 if(MINR<0){ T.nodes.forEach(n=>n.row-=MINR); (T.gaps||[]).forEach(g=>g.under-=MINR); }
 const minCol=Math.min(...T.nodes.map(n=>n.col));
-const pos={};
-T.nodes.forEach(n=>{ pos[n.c]={x:(n.col-minCol)*U+PAD+LG, y:n.row*ROWH, n:n}; });
-const maxX=Math.max(...T.nodes.map(n=>(n.col-minCol)*U))+W+PAD*2+LG;
-const maxY=Math.max(...T.nodes.map(n=>n.row))*ROWH+NODEH+34;
-stage.style.width=maxX+"px"; stage.style.height=maxY+"px";
-svg.setAttribute("width",maxX); svg.setAttribute("height",maxY);
-
-/* ── линии ── */
-let paths="";
-T.pairs.forEach(([a,b])=>{
-  const p=pos[a], q=pos[b]; if(!p||!q) return;
-  const y=p.y+NODEH/2;
-  paths+=`<path d="M${p.x+W} ${y} H${q.x}" fill="none" stroke="#b9ada0" stroke-width="2"/>`;
-});
-(T.sibs||[]).forEach(([a,b])=>{
-  const p=pos[a], q=pos[b]; if(!p||!q) return;
-  const y=p.y+NODEH/2;
-  paths+=`<path d="M${p.x+W} ${y} H${q.x}" fill="none" stroke="#b9ada0" stroke-width="2"/>`;
-});
-T.links.forEach(([child,parent,dash])=>{
-  const c=pos[child], q=pos[parent]; if(!c||!q) return;
-  const x1=c.x+W/2, y1=c.y+NODEH, x2=q.x+W/2, y2=q.y;
-  const my=y1+(y2-y1)/2;
-  const d=dash?' stroke-dasharray="5 5"':'';
-  paths+=`<path d="M${x1} ${y1} V${my} H${x2} V${y2}" fill="none" stroke="#d0c7bb" stroke-width="1.6"${d}/>`;
-});
-/* усики к бейджам */
-T.nodes.forEach(n=>{
-  const p=pos[n.c];
-  if(n.sib){ const y=p.y+NODEH/2, side=sibSide(n);
-    paths+= side==="right"
-      ? `<path d="M${p.x+W} ${y} H${p.x+W+7}" stroke="#b9ada0" stroke-width="1.6" fill="none"/>`
-      : `<path d="M${p.x} ${y} H${p.x-7}" stroke="#b9ada0" stroke-width="1.6" fill="none"/>`; }
-  if(n.kids){ const x=p.x+W/2+22;
-    paths+=`<path d="M${x} ${p.y} V${p.y-7}" stroke="#b9ada0" stroke-width="1.6" fill="none"/>`; }
-});
-/* ── этажи: пунктир и номер поколения ── */
-const GEN_NAME=["родители","бабушки и дедушки","прадеды","прапрадеды","5-е поколение","6-е поколение","7-е поколение","8-е поколение","9-е поколение"];
-let floors="";
 const maxRow=Math.max(...T.nodes.map(n=>n.row));
-for(let r=0;r<=maxRow;r++){
-  if(r>0){ const yl=r*ROWH-34;
-    floors+=`<path d="M0 ${yl} H${maxX}" stroke="#e3dace" stroke-width="1.2" stroke-dasharray="4 7" fill="none"/>`; }
-}
-/* подписи поколений — отдельный слой, прилипает к левому краю при прокрутке */
+/* вид древа: вертикальный (поколения сверху вниз) или горизонтальный (слева направо) */
+const ORIENT_KEY="smoliny-tree-orient";
+let HZ=false; try{ HZ=localStorage.getItem(ORIENT_KEY)==="h"; }catch(e){}
+const HC=W+70, VU=NODEH+26, TOPH=40;   /* горизонтальный вид: шаг поколения, шаг строки, шапка */
+let pos={}, maxX=0, maxY=0;
+const GEN_NAME=["родители","бабушки и дедушки","прадеды","прапрадеды","5-е поколение","6-е поколение","7-е поколение","8-е поколение","9-е поколение"];
+const genName=r=>{ const gi=r+MINR; return gi<0?["·","Александр и Никита"]:[String(gi+1),GEN_NAME[gi]||""]; };
+/* подписи поколений — отдельный слой, прилипает к левому краю при прокрутке (вертикальный вид) */
 const genlab=document.createElement("div"); genlab.className="genlab";
 for(let r=0;r<=maxRow;r++){ const d=document.createElement("div"); d.className="gl"; d.dataset.r=r;
-  const gi=r+MINR; d.innerHTML=gi<0?`<b>·</b><span>Александр и Никита</span>`:`<b>${gi+1}</b><span>${GEN_NAME[gi]||""}</span>`; genlab.appendChild(d); }
+  const [a,b]=genName(r); d.innerHTML=`<b>${a}</b><span>${b}</span>`; genlab.appendChild(d); }
 box.insertBefore(genlab, stage);
-svg.innerHTML=floors+paths;
 
 /* справа или слева ставить бейдж «братья и сёстры» */
 function sibSide(n){
@@ -560,25 +538,94 @@ function sibSide(n){
   if(spouseRight) return "left";
   return busy?"left":"right";
 }
+function place(n){
+  return HZ ? {x:PAD+n.row*HC, y:TOPH+(n.col-minCol)*VU, n:n}
+            : {x:(n.col-minCol)*U+PAD+LG, y:n.row*ROWH, n:n};
+}
 
-/* ── узлы ── */
-T.nodes.forEach(n=>{
-  const b=BIO[n.c]||{t:n.c,y:""};
-  const tier=(typeof confTier==="function")?confTier(n.c):"";
-  const cls=["p", n.l==="me"?"me":(n.l||""), tier, (!tier && !b.doc && !b.fam && n.l!=="me")?"hyp":"", (!tier && b.q)?"q":""]
-    .filter(Boolean).join(" ");
-  const el=document.createElement("button");
-  el.className=cls; el.dataset.c=n.c;
-  el.style.left=pos[n.c].x+"px"; el.style.top=pos[n.c].y+"px"; el.style.width=W+"px";
-  const pv=(typeof CONF!=="undefined"&&CONF[n.c])?CONF[n.c][0]:null;
-  const pct=(pv!=null && pv<90)?`<div class="pc">${pv>=50?"≈"+pv+"%":"гипотеза"}</div>`:"";
-  el.innerHTML=`<div class="nm">${b.t}</div><div class="yr">${b.y||""}</div>${pct}`;
-  stage.appendChild(el);
+function drawTree(){
+  stage.querySelectorAll(".p,.badge,.gap,.hzlab").forEach(e=>e.remove());
+  pos={}; T.nodes.forEach(n=>{ pos[n.c]=place(n); });
+  if(HZ){ maxX=PAD*2+maxRow*HC+W; maxY=TOPH+Math.max(...T.nodes.map(n=>n.col-minCol))*VU+NODEH+16; }
+  else { maxX=Math.max(...T.nodes.map(n=>(n.col-minCol)*U))+W+PAD*2+LG; maxY=maxRow*ROWH+NODEH+34; }
+  stage.style.width=maxX+"px"; stage.style.height=maxY+"px";
+  svg.setAttribute("width",maxX); svg.setAttribute("height",maxY);
 
-  const col=n.l==="me"?"me":(n.l||"");
-  if(n.sib) addBadge(n,"sib",col);
-  if(n.kids) addBadge(n,"kids",col);
-});
+  /* ── линии ── */
+  let paths="";
+  const across=(a,b)=>{ const p=pos[a], q=pos[b]; if(!p||!q) return;
+    if(HZ){ const t=p.y<q.y?p:q, d=p.y<q.y?q:p, x=p.x+W/2;
+      paths+=`<path d="M${x} ${t.y+NODEH} V${d.y}" fill="none" stroke="#b9ada0" stroke-width="2"/>`; }
+    else { const y=p.y+NODEH/2; paths+=`<path d="M${p.x+W} ${y} H${q.x}" fill="none" stroke="#b9ada0" stroke-width="2"/>`; } };
+  T.pairs.forEach(([a,b])=>across(a,b));
+  (T.sibs||[]).forEach(([a,b])=>across(a,b));
+  T.links.forEach(([child,parent,dash])=>{
+    const c=pos[child], q=pos[parent]; if(!c||!q) return;
+    const d=dash?' stroke-dasharray="5 5"':'';
+    let dd;
+    if(HZ){ const x1=c.x+W, y1=c.y+NODEH/2, x2=q.x, y2=q.y+NODEH/2, mx=x1+(x2-x1)/2;
+      dd=`M${x1} ${y1} H${mx} V${y2} H${x2}`; }
+    else { const x1=c.x+W/2, y1=c.y+NODEH, x2=q.x+W/2, y2=q.y, my=y1+(y2-y1)/2;
+      dd=`M${x1} ${y1} V${my} H${x2} V${y2}`; }
+    paths+=`<path class="ln" data-a="${child}" data-b="${parent}" d="${dd}" fill="none" stroke="#d0c7bb" stroke-width="1.6"${d}/>`;
+  });
+  /* усики к бейджам (вертикальный вид) */
+  if(!HZ) T.nodes.forEach(n=>{
+    const p=pos[n.c];
+    if(n.sib){ const y=p.y+NODEH/2, side=sibSide(n);
+      paths+= side==="right"
+        ? `<path d="M${p.x+W} ${y} H${p.x+W+7}" stroke="#b9ada0" stroke-width="1.6" fill="none"/>`
+        : `<path d="M${p.x} ${y} H${p.x-7}" stroke="#b9ada0" stroke-width="1.6" fill="none"/>`; }
+    if(n.kids){ const x=p.x+W/2+22;
+      paths+=`<path d="M${x} ${p.y} V${p.y-7}" stroke="#b9ada0" stroke-width="1.6" fill="none"/>`; }
+  });
+  /* ── этажи (поколения): пунктир ── */
+  let floors="";
+  for(let r=1;r<=maxRow;r++){
+    if(HZ){ const xl=PAD+r*HC-(HC-W)/2;
+      floors+=`<path d="M${xl} 0 V${maxY}" stroke="#e3dace" stroke-width="1.2" stroke-dasharray="4 7" fill="none"/>`; }
+    else { const yl=r*ROWH-34;
+      floors+=`<path d="M0 ${yl} H${maxX}" stroke="#e3dace" stroke-width="1.2" stroke-dasharray="4 7" fill="none"/>`; }
+  }
+  svg.innerHTML=floors+paths;
+  if(HZ) for(let r=0;r<=maxRow;r++){ const [a,b]=genName(r); const d=document.createElement("div"); d.className="hzlab";
+    d.style.left=(PAD+r*HC)+"px"; d.style.width=W+"px"; d.innerHTML=/\d/.test(b)?b:`<b>${a}</b> ${b}`; stage.appendChild(d); }
+  genlab.style.display=HZ?"none":"";
+
+  /* ── узлы ── */
+  T.nodes.forEach(n=>{
+    const b=BIO[n.c]||{t:n.c,y:""};
+    const tier=(typeof confTier==="function")?confTier(n.c):"";
+    const cls=["p", n.l==="me"?"me":(n.l||""), tier, (!tier && !b.doc && !b.fam && n.l!=="me")?"hyp":"", (!tier && b.q)?"q":""]
+      .filter(Boolean).join(" ");
+    const el=document.createElement("button");
+    el.className=cls; el.dataset.c=n.c;
+    el.style.left=pos[n.c].x+"px"; el.style.top=pos[n.c].y+"px"; el.style.width=W+"px";
+    const pv=(typeof CONF!=="undefined"&&CONF[n.c])?CONF[n.c][0]:null;
+    const pct=(pv!=null && pv<90)?`<div class="pc">${pv>=50?"≈"+pv+"%":"гипотеза"}</div>`:"";
+    el.innerHTML=`<div class="nm">${b.t}</div><div class="yr">${b.y||""}</div>${pct}`;
+    stage.appendChild(el);
+    const col=n.l==="me"?"me":(n.l||"");
+    if(n.sib) addBadge(n,"sib",col);
+    if(n.kids) addBadge(n,"kids",col);
+  });
+
+  /* ── подписи разрывов и «братья» ── */
+  const lab=(x,y,text)=>{ const el=document.createElement("div"); el.className="gap"+(HZ?" hz":""); el.textContent=text;
+    el.style.left=x+"px"; el.style.top=y+"px"; stage.appendChild(el); };
+  (T.gaps||[]).forEach(g=>{
+    if(HZ) lab(PAD+g.under*HC+W+(HC-W)/2, TOPH+(g.col-minCol)*VU+NODEH/2-14, g.text);
+    else lab((g.col-minCol)*U+PAD+LG+W/2, g.under*ROWH+(ROWH+NODEH)/2-8, g.text);
+  });
+  (T.sibs||[]).forEach(([a,b,label])=>{
+    if(!label||!pos[a]||!pos[b]) return;
+    if(HZ) lab(pos[a].x+W/2, (pos[a].y+NODEH+pos[b].y)/2-8, label);
+    else lab((pos[a].x+W+pos[b].x)/2, pos[a].y+NODEH/2-9, label);
+  });
+  document.querySelectorAll(".orient button").forEach(b=>b.classList.toggle("on",(b.dataset.o==="h")===HZ));
+  if(HL) highlight(HL);
+  fit();
+}
 
 function addBadge(n,kind,col){
   const d=n[kind], p=pos[n.c];
@@ -587,7 +634,10 @@ function addBadge(n,kind,col){
   el.textContent=d.q?"?":String((d.c||[]).length);
   el.dataset.b=n.c; el.dataset.k=kind;
   el.title=kind==="sib"?"братья и сёстры":"другие дети";
-  if(kind==="sib"){
+  if(HZ){
+    if(kind==="sib"){ el.style.left=(p.x+W-14)+"px"; el.style.top=(p.y+NODEH-11)+"px"; }
+    else { el.style.left=(p.x-14)+"px"; el.style.top=(p.y-11)+"px"; }
+  }else if(kind==="sib"){
     const side=sibSide(n);
     el.style.left=(side==="right"?p.x+W+7:p.x-32)+"px";
     el.style.top=(p.y+NODEH/2-12.5)+"px";
@@ -598,22 +648,21 @@ function addBadge(n,kind,col){
   stage.appendChild(el);
 }
 
-/* ── подписи разрывов и «братья» ── */
-(T.gaps||[]).forEach(g=>{
-  const el=document.createElement("div");
-  el.className="gap"; el.textContent=g.text;
-  el.style.left=((g.col-minCol)*U+PAD+LG+W/2)+"px";
-  el.style.top=(g.under*ROWH+(ROWH+NODEH)/2-8)+"px";
-  stage.appendChild(el);
-});
-(T.sibs||[]).forEach(([a,b,label])=>{
-  if(!label||!pos[a]||!pos[b]) return;
-  const el=document.createElement("div");
-  el.className="gap"; el.textContent=label;
-  el.style.left=((pos[a].x+W+pos[b].x)/2)+"px";
-  el.style.top=(pos[a].y+NODEH/2-9)+"px";
-  stage.appendChild(el);
-});
+/* ── подсветка прямой линии человека: все предки и потомки до Александра и Никиты ── */
+let HL="";
+function highlight(code){
+  HL=code||"";
+  stage.classList.toggle("dim",!!HL);
+  stage.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
+  if(!HL||!pos[HL]) { stage.classList.remove("dim"); HL=""; return; }
+  const set=new Set([HL]);
+  const up=c=>T.links.forEach(([a,b])=>{ if(a===c&&!set.has(b)&&pos[b]){ set.add(b); up(b); } });
+  const down=c=>T.links.forEach(([a,b])=>{ if(b===c&&!set.has(a)&&pos[a]){ set.add(a); down(a); } });
+  up(HL); down(HL);
+  stage.querySelectorAll(".p").forEach(e=>{ if(set.has(e.dataset.c)) e.classList.add("hl"); });
+  stage.querySelectorAll("path.ln").forEach(e=>{ if(set.has(e.dataset.a)&&set.has(e.dataset.b)) e.classList.add("hl"); });
+}
+function setOrient(o){ HZ=o==="h"; try{ localStorage.setItem(ORIENT_KEY,HZ?"h":"v"); }catch(e){} drawTree(); }
 
 function fit(){
   if(!box.offsetParent) return;
@@ -626,12 +675,13 @@ function fit(){
   const wide=maxX*k>avail;
   box.style.overflowX=wide?"auto":"hidden";
   document.getElementById("scrollhint").classList.toggle("on",wide);
+  if(HZ){ box.scrollLeft=0; return; }
   if(wide && pos.natalya) box.scrollLeft=pos.natalya.x*k+W*k/2-box.clientWidth/2;
   const off=stage.getBoundingClientRect().top-genlab.getBoundingClientRect().top;
   genlab.querySelectorAll(".gl").forEach(d=>{ d.style.top=(off+(+d.dataset.r*ROWH+NODEH/2)*k-17)+"px"; });
 }
 window.addEventListener("resize",fit);
-fit();
+drawTree();
 
 /* ── карточка человека ── */
 function open(code){
@@ -724,7 +774,8 @@ document.addEventListener("click",e=>{
   const bg=e.target.closest(".badge");
   if(bg){ openList(bg.dataset.b,bg.dataset.k); return; }
   const p=e.target.closest(".p,.chip");
-  if(p){ open(p.dataset.c); return; }
+  if(p){ if(p.classList.contains("p")) highlight(p.dataset.c); open(p.dataset.c); return; }
+  if(HL && e.target.closest("#treebox1") && !document.getElementById("dr").classList.contains("on")) highlight("");
   const t=e.target.closest(".tab");
   if(t){ showPane(t.dataset.p); window.scrollTo(0,0); return; }
   const dr=document.getElementById("dr");
