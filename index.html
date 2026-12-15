@@ -198,6 +198,8 @@ body{background:var(--bg);color:var(--ink);
 .tier4::before{content:"? Гипотеза · меньше 50%";color:#a59a8e}
 .evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:14px 0 22px}
 .evg:empty{display:none}
+.ava{float:right;width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 0 8px 12px;border:2px solid var(--line)}
+.evc.ph img{object-position:center 25%}
 .evc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;cursor:zoom-in}
 .evc img{width:100%;height:130px;object-fit:cover;object-position:top;display:block;background:#eee}
 .evc div{padding:8px 10px;font-size:12px;line-height:1.35}
@@ -291,6 +293,10 @@ body{background:var(--bg);color:var(--ink);
 .figTall{float:right;width:23%;margin:6px 0 16px 26px;clear:both}
 .sheet figure.figC{clear:both;float:none;width:72%;margin:24px auto}
 .figW{clear:both;margin:26px 0;width:100%;float:none}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin:10px 0 26px;clear:both}
+.sheet .album figure.figA{margin:0;float:none;width:auto}
+.sheet .album figure.figA img{height:240px;object-fit:contain;background:#f4f1ec;cursor:zoom-in}
+.figA figcaption{font-size:13px;line-height:1.4;margin-top:6px}
 .quote{border-left:3px solid var(--accent);padding:12px 18px;margin:22px 0;clear:both;
   background:#fbf9f6;border-radius:0 8px 8px 0;
   font-family:Georgia,serif;font-size:15.5px;line-height:1.6;font-style:italic;color:#3d3833}
@@ -500,9 +506,9 @@ body{background:var(--bg);color:var(--ink);
 
 <div class="drawer" id="dr"><button class="dx" onclick="closeDr()">×</button><div id="drin"></div></div>
 
-<script src="people.js?v=0912a"></script>
-<script src="gedcom.js?v=0912a"></script>
-<script src="edit.js?v=0912a"></script>
+<script src="people.js?v=1512a"></script>
+<script src="gedcom.js?v=1512a"></script>
+<script src="edit.js?v=1512a"></script>
 <script>
 const W=140, GAPX=16, ROWH=176, NODEH=72, U=W+GAPX;
 const LINE_OF={}; T.nodes.forEach(n=>LINE_OF[n.c]=n.l);
@@ -684,9 +690,10 @@ window.addEventListener("resize",fit);
 drawTree();
 
 /* ── карточка человека ── */
+const AVA=new Set(["yuri","yakov","anna_f","valentina","natalya","dmitry","alexander_d","nikita_d","anatoly","galina"]);
 function open(code){
   const b=BIO[code]; if(!b) return;
-  let h=`<h3>${b.t}</h3><div class="dmeta">${b.y||""}</div><ul class="tl">`;
+  let h=(AVA.has(code)?`<img class="ava" src="img/foto/ava_${code}.jpg" alt="">`:"")+`<h3>${b.t}</h3><div class="dmeta">${b.y||""}</div><ul class="tl">`;
   (b.l||[]).forEach(s=>{
     const m=s.match(/^((?:[А-Яа-яЁё]{0,8}\s)?\d{4}(?:-е)?(?:\s*[—–-]\s*\d{4}(?:-е)?)?)\s+—\s+([\s\S]*)$/);
     if(m) h+=`<li><span class="yy">${m[1].trim()}</span><span class="tx">${m[2]}</span></li>`;
@@ -834,14 +841,18 @@ function fillEvg(root){
   (root||document).querySelectorAll(".evg[data-who]").forEach(g=>{
     if(g.dataset.done) return; const who=g.dataset.who.split(",").map(x=>x.trim());
     const items=EV.filter(e=>e.who.some(w=>who.includes(w))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-    g.innerHTML=items.map((e,i)=>`<div class="evc" data-i="${EV.indexOf(e)}"><img loading="lazy" src="${e.img}" alt=""><div><b>${e.title}</b><i>${e.source||""}</i></div></div>`).join("");
+    g.innerHTML=items.map((e,i)=>`<div class="evc${e.photo?" ph":""}" data-i="${EV.indexOf(e)}"><img loading="lazy" src="${e.img}" alt=""><div><b>${e.title}</b><i>${e.source||""}</i></div></div>`).join("");
     g.dataset.done=1;
   });
 }
 fetch("ev.json").then(r=>r.ok?r.json():[]).then(j=>{EV=j||[]; fillEvg();}).catch(()=>{});
 document.addEventListener("click",e=>{const c=e.target.closest(".evc"); if(!c) return; const ev=EV[+c.dataset.i];
   let z=document.getElementById("evzoom"); if(!z){z=document.createElement("div");z.id="evzoom";document.body.appendChild(z);z.addEventListener("click",()=>z.classList.remove("on"));}
-  z.innerHTML=`<img src="${ev.img}"><p><b>${ev.title}</b><br>«${ev.quote||""}»<br><span style="opacity:.7">${ev.source||""}</span></p>`; z.classList.add("on");});
+  z.innerHTML=`<img src="${ev.img}"><p><b>${ev.title}</b><br>${ev.quote?"«"+ev.quote+"»<br>":""}<span style="opacity:.7">${ev.source||""}</span></p>`; z.classList.add("on");});
+
+document.addEventListener("click",e=>{const im=e.target.closest(".figA img"); if(!im) return;
+  let z=document.getElementById("evzoom"); if(!z){z=document.createElement("div");z.id="evzoom";document.body.appendChild(z);z.addEventListener("click",()=>z.classList.remove("on"));}
+  const cap=(im.closest("figure").querySelector("figcaption")||{}).innerHTML||""; z.innerHTML=`<img src="${im.getAttribute("src")}"><p>${cap}</p>`; z.classList.add("on");});
 
 /* ── ДОСТОВЕРНОСТЬ ── */
 (function renderConf(){
