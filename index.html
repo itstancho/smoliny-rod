@@ -8,9 +8,10 @@
 <title>Род Смолиных — Вожовых</title>
 <style>
 :root{color-scheme:light;
-  --bg:#f2efe9; --card:#fff; --ink:#17140f; --line:#e6e0d6;
-  --accent:#d9541f; --muted:#7d746a;
-  --k:#c2703a; --s:#4a7c59; --g:#3f6d8f; --n:#8a5a8f;
+  /* палитра по местам рода (17.12.2026): основной — клюквенный тверской (Колпачиха, Подберезье), акцент — пшеничная охра воронежской степи (Гнилуша), фон — лён */
+  --bg:#f4efe4; --card:#fff; --ink:#17140f; --line:#e4dccd;
+  --accent:#9b2335; --muted:#6f665c; --acc2:#a0621a; --gbg:#f6ecee;
+  --k:#a0621a; --s:#9b2335; --g:#2e6b4b; --n:#2f5f8a;
   --q:#e0a800; --qbg:#fff8e1; --qline:#f0d98a;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -20,7 +21,7 @@ body{background:var(--bg);color:var(--ink);
   -webkit-font-smoothing:antialiased}
 
 /* ── ШАПКА ── */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:rgba(242,239,233,.94);
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:rgba(244,239,228,.95);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1180px;margin:0 auto;padding:12px 26px 11px}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
@@ -363,6 +364,74 @@ body{background:var(--bg);color:var(--ink);
 .upd-tag{display:inline-block;font-size:12px;font-weight:650;padding:2px 10px;border-radius:100px;border:1.5px solid var(--line);margin-bottom:6px}
 .upd-tag.k{border-color:var(--k);color:var(--k)} .upd-tag.n{border-color:var(--n);color:var(--n)}
 .upd-tag.s{border-color:var(--s);color:var(--s)} .upd-tag.g{border-color:var(--g);color:var(--g)} .upd-tag.o{color:var(--muted)}
+/* ── Древо по правилам 17.12.2026: на всю ширину, легенда сверху, зум, колонка поколений, мини-карта, значки ── */
+#p-tree{max-width:none;padding-left:14px;padding-right:14px}
+#p-tree>*:not(.tfull){max-width:1572px;margin-left:auto;margin-right:auto}
+.tlegend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 12px;margin-bottom:8px;font-size:12px;line-height:1.3;color:var(--ink)}
+.tlegend .legbtn{display:none;font:inherit;font-size:14px;font-weight:650;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 14px;cursor:pointer}
+.tlegend .legbody{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.tlegend .lg{display:inline-flex;align-items:center;gap:6px}
+.tlegend .lgt{font-weight:700;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;margin-left:4px}
+.tlegend .lgt:first-child{margin-left:0}
+.tlegend i{display:block;flex:none}
+.tlegend i.sw{width:24px;height:9px;border-radius:5px}
+.tlegend i.ring{width:14px;height:14px;border-radius:50%;border:2px solid #8a8178}
+.tlegend i.ring.dash{border-style:dashed}
+.tlegend i.qq{width:15px;height:15px;border-radius:50%;background:var(--q)}
+.tlegend i.ln{width:22px;height:0;border-top:2px solid #8a8178}
+.tlegend i.ln.dash{border-top-style:dashed}
+.tlegend b.lgsib{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:2px solid #8a8178;font-size:10.5px;background:#fff}
+.tlegend b.lgghost{display:inline-grid;place-items:center;padding:0 6px;height:18px;border-radius:7px;border:1.5px solid #b8c4d6;background:#f4f7fb;color:#4a5a72;font-size:11px}
+.tlegend .ico{position:static;width:22px;height:22px;font-size:14px}
+.tfull{position:relative;margin:0 0 14px}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.tbar button{font:inherit;font-size:16px;font-weight:700;min-width:40px;height:38px;padding:0 12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.tbar button:hover,.tbar button:focus-visible{border-color:var(--accent);color:var(--accent)}
+.tbar button.wide{font-size:14px}
+.tbar .tzp{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}
+.tbar .th{margin-left:6px}
+.tview{position:relative;display:flex;height:max(440px,calc(100vh - 175px));background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.gencol{flex:0 0 66px;position:relative;overflow:hidden;background:var(--gbg);border-right:1px solid var(--line);z-index:5}
+.tview.nogen .gencol{display:none}
+.gencol.tight .gl span{display:none}
+.gencol .gl{position:absolute;left:0;right:0;transform:translateY(-50%);text-align:center;line-height:1.05;padding:0 4px}
+.gencol .gl b{display:block;font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-.01em}
+.gencol .gl span{display:block;font-size:9.5px;line-height:1.15;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.tview .treebox{flex:1 1 auto;min-width:0;position:relative;height:100%;overflow:auto;border:none;border-radius:0;padding:0;background:transparent;touch-action:pan-x pan-y;cursor:grab;outline:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tview .treebox.grab{cursor:grabbing;user-select:none}
+.tview .treebox:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.tsizer{position:relative}
+.tsizer>.stage{position:absolute;left:0;top:0;margin:0;transform-origin:0 0}
+.icos{position:absolute;display:flex;z-index:3;pointer-events:none}
+.icos.occ{transform:translateX(-100%)}
+.icos .ico+.ico{margin-left:-6px}
+.ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid #2b2620;font-size:16px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.28);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.minimap{position:absolute;right:12px;bottom:12px;z-index:6;background:rgba(255,255,255,.96);border:1px solid #8f857a;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:4px}
+.minimap .mmwrap{position:relative;overflow:hidden;border-radius:6px}
+.minimap canvas{display:block;width:180px;height:120px;cursor:pointer;touch-action:none}
+.minimap .mmframe{position:absolute;border:2px solid var(--accent);background:rgba(255,255,255,.2);border-radius:3px;pointer-events:none;box-sizing:border-box}
+.minimap .mmtog{position:absolute;top:-11px;left:-11px;min-width:24px;height:24px;border-radius:12px;border:1px solid #8f857a;background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer;padding:0 6px}
+.minimap.off{padding:0;border:none;background:none;box-shadow:none}
+.minimap.off .mmwrap{display:none}
+.minimap.off .mmtog{position:static;height:34px;border-radius:10px;padding:0 12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+@media(max-width:600px){
+  #p-tree{padding-left:12px;padding-right:12px}
+  .tview{height:max(420px,calc(100svh - 140px))}
+  .gencol{flex-basis:56px}
+  .gencol .gl b{font-size:19px}
+  .gencol .gl span{display:none}
+  .minimap canvas{width:120px;height:80px}
+  .ico{width:28px;height:28px;font-size:18px}
+  .tbar .th{display:none}
+  .tlegend{padding:8px 10px}
+  .tlegend .legbtn{display:inline-block}
+  .tlegend .legbody{display:none;margin-top:10px}
+  .tlegend.open .legbody{display:flex}
+}
+
+.stage path.ln{stroke:var(--lc,#c9bdb0);stroke-opacity:.6}
+.stage path.ln.hl{stroke:var(--accent);stroke-opacity:1}
+.stage.dim .icos{opacity:.3}
 </style>
 </head>
 <body>
@@ -465,18 +534,46 @@ body{background:var(--bg);color:var(--ink);
   </div>
   </div>
   <div class="orient">Вид древа: <button data-o="v" onclick="setOrient('v')">↓ сверху вниз</button><button data-o="h" onclick="setOrient('h')">→ слева направо</button><span class="oh">Нажмите на человека — подсветится его прямая линия.</span></div>
-  <div class="treebox" id="treebox1"><div class="stage" id="stage1"><svg></svg></div></div>
-  <div class="scrollhint" id="scrollhint">Древо шире экрана — прокручивается вбок</div>
-  <div class="legend">
-    <span><i style="border-color:var(--k)"></i>Вожовы</span>
-    <span><i style="border-color:var(--s)"></i>Кольцовы</span>
-    <span><i style="border-color:var(--g)"></i>Смолины</span>
-    <span><i style="border-color:var(--n)"></i>Звягинцевы, Романовы, Ивановы, Румянцевы</span>
-    <span><i></i>90—100% — достоверно</span>
-    <span><i style="opacity:.6"></i>75—89% — установлен, нужно подтвердить</span>
-    <span><i class="dash" style="opacity:.5"></i>50—74% — вероятно</span>
-    <span><i class="qq" style="background:#b8aea2"></i>меньше 50% — гипотеза</span>
-    <span><i class="ln"></i>пунктирная линия — связь не доказана</span>
+  <div class="tlegend" id="tlegend"><button class="legbtn" aria-expanded="false">Обозначения</button><div class="legbody">
+    <span class="lgt">Ветви и места</span>
+    <span class="lg"><i class="sw" style="background:var(--k)"></i>Вожовы — Верхняя Гнилуша, Воронежская губ.</span>
+    <span class="lg"><i class="sw" style="background:var(--s)"></i>Кольцовы — Колпачиха, Корчевской у. Тверской губ.</span>
+    <span class="lg"><i class="sw" style="background:var(--g)"></i>Смолины — Подберезье (Крева), Корчевской у. → Дубна</span>
+    <span class="lg"><i class="sw" style="background:var(--n)"></i>Звягинцевы — Гнилуша; Романовы, Ивановы, Румянцевы — тверские сёла и Иваньково</span>
+    <span class="lgt">Достоверность</span>
+    <span class="lg"><i class="ring"></i>90—100% — достоверно</span>
+    <span class="lg"><i class="ring" style="opacity:.6"></i>75—89% — установлен, нужно подтвердить</span>
+    <span class="lg"><i class="ring dash" style="opacity:.5"></i>50—74% — вероятно</span>
+    <span class="lg"><i class="qq" style="background:#b8aea2"></i>меньше 50% — гипотеза</span>
+    <span class="lg"><i class="qq"></i>есть открытый вопрос</span>
+    <span class="lgt">Линии</span>
+    <span class="lg"><i class="ln"></i>связь установлена</span>
+    <span class="lg"><i class="ln dash"></i>пунктирная линия — связь не доказана</span>
+    <span class="lg"><b class="lgsib">3</b>братья и сёстры, другие дети — нажмите на кружок</span>
+    <span class="lgt">Документы</span>
+    <span class="lg"><span class="ico">📜</span>метрическая запись</span>
+    <span class="lg"><span class="ico">📋</span>ревизия, исповедная ведомость, перепись</span>
+    <span class="lg"><span class="ico">🎖️</span>военные документы, награды</span>
+    <span class="lg"><span class="ico">⚖️</span>следственное дело</span>
+    <span class="lg"><span class="ico">🏠</span>похозяйственная книга</span>
+    <span class="lg"><span class="ico">📷</span>фото</span>
+    <span class="lg"><span class="ico">📄</span>другой документ</span>
+    <span class="lgt">Занятие (по документам)</span>
+    <span class="lg"><span class="ico">🌾</span>крестьянин</span>
+    <span class="lg"><span class="ico">⚔️</span>военный, солдат</span>
+    <span class="lg"><span class="ico">🔨</span>ремесленник</span>
+  </div></div>
+  <div class="tfull">
+    <div class="tbar">
+      <button id="tzout" title="Уменьшить" aria-label="Уменьшить">−</button><span class="tzp" id="tzpct">100%</span><button id="tzin" title="Увеличить" aria-label="Увеличить">+</button>
+      <button id="tzfit" class="wide" title="Показать всё древо">⤢ Всё древо</button>
+      <span class="th">Ctrl/⌘ + колесо — масштаб · колесо и Shift+колесо — прокрутка · перетаскивайте мышью или стрелками клавиатуры</span>
+    </div>
+    <div class="tview" id="tview">
+      <div class="gencol" id="gencol" aria-hidden="true"></div>
+      <div class="treebox" id="treebox1" tabindex="0" aria-label="Древо"><div class="tsizer" id="tsizer"><div class="stage" id="stage1"><svg></svg></div></div></div>
+      <div class="minimap" id="minimap"><button class="mmtog" title="Свернуть мини-карту">×</button><div class="mmwrap"><canvas aria-label="Мини-карта древа"></canvas><div class="mmframe"></div></div></div>
+    </div>
   </div>
   <div class="plates" id="plates"></div>
 </section>
@@ -519,7 +616,7 @@ const box=document.getElementById("treebox1");
 const svg=stage.querySelector("svg");
 
 /* нормализуем колонки: слева оставляем место под бейдж */
-const PAD=34, LG=84; /* LG — левое поле под подписи поколений */
+const PAD=34, LG=0; /* подписи поколений — в отдельной колонке слева (#gencol) */
 const MINR=Math.min(0,...T.nodes.map(n=>n.row));
 if(MINR<0){ T.nodes.forEach(n=>n.row-=MINR); (T.gaps||[]).forEach(g=>g.under-=MINR); }
 const minCol=Math.min(...T.nodes.map(n=>n.col));
@@ -531,11 +628,6 @@ const HC=W+70, VU=NODEH+26, TOPH=40;   /* горизонтальный вид: �
 let pos={}, maxX=0, maxY=0;
 const GEN_NAME=["родители","бабушки и дедушки","прадеды","прапрадеды","5-е поколение","6-е поколение","7-е поколение","8-е поколение","9-е поколение"];
 const genName=r=>{ const gi=r+MINR; return gi<0?["·","Александр и Никита"]:[String(gi+1),GEN_NAME[gi]||""]; };
-/* подписи поколений — отдельный слой, прилипает к левому краю при прокрутке (вертикальный вид) */
-const genlab=document.createElement("div"); genlab.className="genlab";
-for(let r=0;r<=maxRow;r++){ const d=document.createElement("div"); d.className="gl"; d.dataset.r=r;
-  const [a,b]=genName(r); d.innerHTML=`<b>${a}</b><span>${b}</span>`; genlab.appendChild(d); }
-box.insertBefore(genlab, stage);
 
 /* справа или слева ставить бейдж «братья и сёстры» */
 function sibSide(n){
@@ -573,7 +665,8 @@ function drawTree(){
       dd=`M${x1} ${y1} H${mx} V${y2} H${x2}`; }
     else { const x1=c.x+W/2, y1=c.y+NODEH, x2=q.x+W/2, y2=q.y, my=y1+(y2-y1)/2;
       dd=`M${x1} ${y1} V${my} H${x2} V${y2}`; }
-    paths+=`<path class="ln" data-a="${child}" data-b="${parent}" d="${dd}" fill="none" stroke="#d0c7bb" stroke-width="1.6"${d}/>`;
+    const lc=LINE_OF[parent]==="me"?"accent":(LINE_OF[parent]||"muted");
+    paths+=`<path class="ln" style="--lc:var(--${lc})" data-a="${child}" data-b="${parent}" d="${dd}" fill="none" stroke="#d0c7bb" stroke-width="1.8"${d}/>`;
   });
   /* усики к бейджам (вертикальный вид) */
   if(!HZ) T.nodes.forEach(n=>{
@@ -596,7 +689,7 @@ function drawTree(){
   svg.innerHTML=floors+paths;
   if(HZ) for(let r=0;r<=maxRow;r++){ const [a,b]=genName(r); const d=document.createElement("div"); d.className="hzlab";
     d.style.left=(PAD+r*HC)+"px"; d.style.width=W+"px"; d.innerHTML=/\d/.test(b)?b:`<b>${a}</b> ${b}`; stage.appendChild(d); }
-  genlab.style.display=HZ?"none":"";
+  TV.setRows(HZ?[]:Array.from({length:maxRow+1},(_,r)=>{ const [a,b]=genName(r); return {y:r*ROWH+NODEH/2, a:/^\d+$/.test(a)?ROMAN(+a):a, b:b, t:/^\d+$/.test(a)?a+"-е поколение — "+b:b}; }));
 
   /* ── узлы ── */
   T.nodes.forEach(n=>{
@@ -614,6 +707,9 @@ function drawTree(){
     const col=n.l==="me"?"me":(n.l||"");
     if(n.sib) addBadge(n,"sib",col);
     if(n.kids) addBadge(n,"kids",col);
+    const segs=(b.s||"").split(/;\s*/).filter(t=>!/со слов|семейн|рассказ|пока нет|воспоминан/i.test(t)).concat(AVA.has(n.c)?["фото"]:[]);
+    const occ=(b.doc&&/крестьян|хлебопаш|земледел/i.test((b.l||[]).join(" "))?["🌾"]:[]).concat(OCC_OF[n.c]||[]);
+    addIcons(n.c, docIcons(segs), occ);
   });
 
   /* ── подписи разрывов и «братья» ── */
@@ -670,27 +766,195 @@ function highlight(code){
 }
 function setOrient(o){ HZ=o==="h"; try{ localStorage.setItem(ORIENT_KEY,HZ?"h":"v"); }catch(e){} drawTree(); }
 
-function fit(){
-  if(!box.offsetParent) return;
-  const avail=box.clientWidth-36;
-  const k=Math.min(1, Math.max(avail/maxX, 0.8));
-  stage.style.transform="scale("+k+")";
-  stage.style.transformOrigin="top left";
-  box.style.height=(maxY*k+46)+"px";
-  stage.style.marginLeft=Math.max(0,(avail-maxX*k)/2)+"px";
-  const wide=maxX*k>avail;
-  box.style.overflowX=wide?"auto":"hidden";
-  document.getElementById("scrollhint").classList.toggle("on",wide);
-  if(HZ){ box.scrollLeft=0; return; }
-  if(wide && pos.natalya) box.scrollLeft=pos.natalya.x*k+W*k/2-box.clientWidth/2;
-  const off=stage.getBoundingClientRect().top-genlab.getBoundingClientRect().top;
-  genlab.querySelectorAll(".gl").forEach(d=>{ d.style.top=(off+(+d.dataset.r*ROWH+NODEH/2)*k-17)+"px"; });
+function fit(){ TV.redraw(); }
+
+/* ── Просмотр древа (правила 17.12.2026): вписать в экран, зум, перетаскивание, колонка поколений, мини-карта, значки ── */
+const TV=(function(){
+  const M=40, KMIN=0.2, KMAX=2.5, STEP=1.4, GEST=1.6, WHEEL=0.003;
+  const view=document.getElementById("tview"), gencol=document.getElementById("gencol"), sizer=document.getElementById("tsizer");
+  const mm=document.getElementById("minimap"), cv=mm.querySelector("canvas"), fr=mm.querySelector(".mmframe");
+  const pct=document.getElementById("tzpct");
+  let k=1, ox=M, oy=M, cfg=null, user=false, rows=[], mmS=1, mmX=0, mmY=0, raf=0;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const vis=()=>box.clientWidth>0;
+  function layout(){
+    const s=cfg.size(), cw=box.clientWidth, ch=box.clientHeight;
+    ox=Math.max(M,(cw-s.w*k)/2); oy=Math.max(M,(ch-s.h*k)/2);
+    sizer.style.width=Math.ceil(s.w*k+ox*2)+"px"; sizer.style.height=Math.ceil(s.h*k+oy*2)+"px";
+    stage.style.transform="translate("+ox+"px,"+oy+"px) scale("+k+")";
+    if(pct) pct.textContent=Math.round(k*100)+"%";
+    sync();
+  }
+  function sync(){
+    raf=0;
+    const st=box.scrollTop, sl=box.scrollLeft;
+    const gen=cfg.gen(); view.classList.toggle("nogen",!gen);
+    gencol.classList.toggle("tight",!!cfg.rowh&&cfg.rowh*k<60);
+    if(gen) rows.forEach(r=>{ r.el.style.top=(oy+r.y*k-st)+"px"; });
+    const s=cfg.size();
+    fr.style.left=(mmX+(sl-ox)/k*mmS)+"px"; fr.style.top=(mmY+(st-oy)/k*mmS)+"px";
+    fr.style.width=(box.clientWidth/k*mmS)+"px"; fr.style.height=(box.clientHeight/k*mmS)+"px";
+  }
+  function zoomTo(nk,cx,cy){
+    if(!vis()) return;
+    nk=clamp(nk,KMIN,KMAX);
+    if(cx==null){ cx=box.clientWidth/2; cy=box.clientHeight/2; }
+    const tx=(box.scrollLeft+cx-ox)/k, ty=(box.scrollTop+cy-oy)/k;
+    k=nk; layout();
+    box.scrollLeft=tx*k+ox-cx; box.scrollTop=ty*k+oy-cy; sync();
+  }
+  function fitAll(){
+    if(!vis()) return;
+    const s=cfg.size(), cw=box.clientWidth, ch=box.clientHeight;
+    k=clamp(Math.min((cw-2*M)/s.w,(ch-2*M)/s.h),KMIN,1);
+    user=false; layout();
+    const f=cfg.focus&&cfg.focus();
+    box.scrollLeft=(s.w*k>cw-2*M && f)? f.x*k+ox-cw/2 : (box.scrollWidth-cw)/2;
+    box.scrollTop=0; sync();
+  }
+  function drawMM(){
+    const s=cfg.size(), W=cv.clientWidth||180, H=cv.clientHeight||120, d=window.devicePixelRatio||1;
+    cv.width=W*d; cv.height=H*d;
+    const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
+    c.fillStyle="#fbfaf7"; c.fillRect(0,0,W,H);
+    mmS=Math.min((W-6)/s.w,(H-6)/s.h); mmX=(W-s.w*mmS)/2; mmY=(H-s.h*mmS)/2;
+    const data=cfg.mm(), css=getComputedStyle(document.documentElement);
+    const col=v=>/^--/.test(v)?(css.getPropertyValue(v).trim()||"#999"):v;
+    c.lineWidth=1; c.globalAlpha=.7;
+    data.links.forEach(([x1,y1,x2,y2,v])=>{ c.strokeStyle=col(v); c.beginPath(); c.moveTo(mmX+x1*mmS,mmY+y1*mmS); c.lineTo(mmX+x1*mmS,mmY+(y1+y2)/2*mmS); c.lineTo(mmX+x2*mmS,mmY+(y1+y2)/2*mmS); c.lineTo(mmX+x2*mmS,mmY+y2*mmS); c.stroke(); });
+    c.globalAlpha=1;
+    data.nodes.forEach(([x,y,w,h,v])=>{ c.fillStyle=col(v); c.fillRect(mmX+x*mmS,mmY+y*mmS,Math.max(2,w*mmS),Math.max(2,h*mmS)); });
+    sync();
+  }
+  function setRows(list){
+    gencol.innerHTML=""; rows=list.map(r=>{ const el=document.createElement("div"); el.className="gl";
+      el.innerHTML="<b>"+r.a+"</b>"+(r.b?"<span>"+r.b+"</span>":""); if(r.t) el.title=r.t; gencol.appendChild(el); return {y:r.y,el}; });
+  }
+  function redraw(){ if(!vis()) return; drawMM(); if(cfg.after) cfg.after(); if(user) layout(); else fitAll(); }
+  /* прокрутка → колонка поколений и рамка мини-карты */
+  box.addEventListener("scroll",()=>{ if(!raf) raf=requestAnimationFrame(sync); },{passive:true});
+  /* колесо: с Ctrl/⌘ (и щипок тачпада) — масштаб к курсору, без них — прокрутка; Shift+колесо — вбок */
+  let g0=0, gT=0;
+  box.addEventListener("wheel",e=>{
+    if(e.ctrlKey||e.metaKey){
+      e.preventDefault();
+      const now=Date.now(); if(now-gT>300) g0=k; gT=now;
+      const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+      const r=box.getBoundingClientRect();
+      user=true; zoomTo(clamp(k*Math.exp(-dy*WHEEL),g0/GEST,g0*GEST),e.clientX-r.left,e.clientY-r.top);
+    }else if(e.shiftKey && !e.deltaX){ e.preventDefault(); box.scrollLeft+=e.deltaY*(e.deltaMode===1?33:1); }
+  },{passive:false});
+  /* перетаскивание мышью; клик после перетаскивания не открывает карточку */
+  let drag=null, eat=false;
+  box.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="mouse"||e.button!==0) return;
+    drag={x:e.clientX,y:e.clientY,sl:box.scrollLeft,st:box.scrollTop,m:false};
+    if(!e.target.closest("button")) box.focus({preventScroll:true});
+  });
+  window.addEventListener("pointermove",e=>{
+    if(!drag) return;
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.m && Math.hypot(dx,dy)>5){ drag.m=true; box.classList.add("grab"); }
+    if(drag.m){ box.scrollLeft=drag.sl-dx; box.scrollTop=drag.st-dy; e.preventDefault(); }
+  });
+  window.addEventListener("pointerup",()=>{ if(drag&&drag.m){ eat=true; setTimeout(()=>eat=false,0); } drag=null; box.classList.remove("grab"); });
+  window.addEventListener("click",e=>{ if(eat&&box.contains(e.target)){ e.stopPropagation(); e.preventDefault(); eat=false; } },true);
+  /* щипок двумя пальцами: по расстоянию между пальцами, не больше ×1.6 за жест */
+  let pin=null;
+  const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  box.addEventListener("touchstart",e=>{ if(e.touches.length===2){ pin={d:tdist(e.touches),k0:k}; e.preventDefault(); } },{passive:false});
+  box.addEventListener("touchmove",e=>{
+    if(!pin||e.touches.length!==2) return; e.preventDefault();
+    const r=box.getBoundingClientRect(), t=e.touches;
+    user=true; zoomTo(clamp(pin.k0*tdist(t)/pin.d,pin.k0/GEST,pin.k0*GEST),(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top);
+  },{passive:false});
+  box.addEventListener("touchend",e=>{ if(e.touches.length<2) pin=null; });
+  /* клавиатура: стрелки двигают, + / − масштаб, 0 — всё древо */
+  let over=false;
+  view.addEventListener("mouseenter",()=>over=true); view.addEventListener("mouseleave",()=>over=false);
+  document.addEventListener("keydown",e=>{
+    if(!vis()) return;
+    const a=document.activeElement;
+    if(a!==box && !(over && (!a||a===document.body))) return;
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+    const dr=document.getElementById("dr"); if(dr&&dr.classList.contains("on")) return;
+    const st=80, m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+    if(m){ e.preventDefault(); box.scrollLeft+=m[0]; box.scrollTop+=m[1]; return; }
+    if(e.key==="+"||e.key==="="){ e.preventDefault(); user=true; zoomTo(k*STEP); }
+    else if(e.key==="-"||e.key==="_"){ e.preventDefault(); user=true; zoomTo(k/STEP); }
+    else if(e.key==="0"){ e.preventDefault(); fitAll(); }
+  });
+  /* кнопки */
+  document.getElementById("tzin").onclick=()=>{ user=true; zoomTo(k*STEP); };
+  document.getElementById("tzout").onclick=()=>{ user=true; zoomTo(k/STEP); };
+  document.getElementById("tzfit").onclick=()=>fitAll();
+  /* мини-карта: клик и перетаскивание переносят вид */
+  let mmd=false;
+  const mmGo=e=>{ const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left-mmX)/mmS, y=(e.clientY-r.top-mmY)/mmS;
+    box.scrollLeft=x*k+ox-box.clientWidth/2; box.scrollTop=y*k+oy-box.clientHeight/2; };
+  cv.addEventListener("pointerdown",e=>{ mmd=true; cv.setPointerCapture(e.pointerId); mmGo(e); e.preventDefault(); });
+  cv.addEventListener("pointermove",e=>{ if(mmd) mmGo(e); });
+  cv.addEventListener("pointerup",()=>mmd=false); cv.addEventListener("pointercancel",()=>mmd=false);
+  const tog=mm.querySelector(".mmtog");
+  tog.onclick=()=>{ const off=mm.classList.toggle("off"); tog.textContent=off?"🗺 Карта":"×"; tog.title=off?"Показать мини-карту":"Свернуть мини-карту"; if(!off) drawMM(); };
+  /* легенда на телефоне — кнопка «Обозначения» */
+  const lb=document.querySelector(".tlegend .legbtn"); if(lb) lb.onclick=()=>{ const o=lb.parentNode.classList.toggle("open"); lb.setAttribute("aria-expanded",o); };
+  /* показ вкладки и смена размера окна */
+  let lastW=0;
+  if(window.ResizeObserver) new ResizeObserver(()=>{ const w=box.clientWidth; if(!w) return; const first=!lastW; lastW=w; if(first) redraw(); else { drawMM(); if(user) layout(); else fitAll(); } }).observe(box);
+  else window.addEventListener("resize",()=>redraw());
+  return { init(c){ cfg=c; }, setRows, redraw, fitAll, layout:()=>{ if(vis()) layout(); }, get k(){ return k; } };
+})();
+
+/* ── значки документов и рода занятий: эмодзи на белом кружке ── */
+const ICO_DOC=[["⚖️","следственное дело, репрессия",/следствен|репресс|реабилит|осужд|раскулач|лишенц|выселен|спецпоселен/i],
+  ["🎖️","военные документы и награды",/военн|ЦАМО|Память народа|Память героев|книг[аи] памяти|полк|наградн|извещени|военкомат|донесени|плена|плену|военноплен|медал|орден/i],
+  ["📜","метрическая запись: рождение, брак, смерть",/метрик|метрическ|рожден|крещ|венча|брак|бракосочет|смерт|кр[её]стн|поручител|свидетельство о/i],
+  ["📋","ревизия, перепись, исповедная ведомость",/ревиз|перепис|исповедн|роспис|ведомост/i],
+  ["🏠","похозяйственная или домовая книга",/похозяйствен|домов(ая|ой|ую) книг|подворн/i],
+  ["📷","фотография",/фото|фотограф|портрет/i]];
+const ICO_OCC={"🌾":"крестьянин, земледелие","⛪":"духовенство","⚔️":"военный","🔨":"ремесленник","🏭":"рабочий","🛒":"купец, торговля","📚":"учитель","🩺":"врач","⚓":"моряк","🚂":"железная дорога"};
+function docIcons(texts){
+  const out=[];
+  texts.forEach(t=>{ if(!t||!t.trim()) return; let hit=false;
+    ICO_DOC.forEach(([e,,r])=>{ if(r.test(t)){ hit=true; if(!out.includes(e)) out.push(e); } });
+    if(!hit && !out.includes("📄")) out.push("📄"); });
+  return ICO_DOC.map(x=>x[0]).concat("📄").filter(e=>out.includes(e));
 }
-window.addEventListener("resize",fit);
+function addIcons(code,docs,occ,atTop){
+  const p=pos[code]; if(!p) return;
+  const DT=Object.fromEntries(ICO_DOC.map(x=>[x[0],x[1]])); DT["📄"]="прочий документ";
+  const mk=(list,cls,names)=>{ if(!list.length) return;
+    const d=document.createElement("div"); d.className="icos "+cls; d.dataset.c=code;
+    d.innerHTML=list.map(e=>`<span class="ico" title="${names[e]||""}">${e}</span>`).join("");
+    d.title=list.map(e=>e+" "+(names[e]||"")).join("\n");
+    d.style.left=(cls==="occ"?p.x+W-4:p.x+2)+"px"; d.style.top=(atTop?p.y-20:p.y+NODEH-7)+"px"; if(atTop) d.dataset.top="1";
+    stage.appendChild(d); };
+  mk(docs.slice(0,3),"doc",DT); mk(occ.slice(0,2),"occ",ICO_OCC);
+}
+/* значки садятся на нижний край карточки (высота карточки зависит от текста); если под карточкой подпись «×2» — на верхний */
+function placeIcons(){
+  stage.querySelectorAll(".icos:not([data-top])").forEach(d=>{ const el=stage.querySelector('.p[data-c="'+d.dataset.c+'"]'); if(!el||!el.offsetHeight) return;
+    d.style.top=(el.offsetTop+el.offsetHeight-7)+"px"; });
+}
+const ROMAN=n=>{ let s="",v=[[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]; v.forEach(([a,b])=>{ while(n>=a){ s+=b; n-=a; } }); return s; };
+
+/* занятия, названные в документах (кроме «крестьянин» — он берётся из записей автоматически) */
+const OCC_OF={yakov:["⚔️"],sergey_s:["⚔️"],matvey_a:["⚔️"],akim_i:["⚔️"],pavel_s:["🔨"]};
+const AVA=new Set(["yuri","yakov","anna_f","valentina","natalya","dmitry","alexander_d","nikita_d","anatoly","galina"]);
+TV.init({
+  size:()=>({w:maxX,h:maxY}),
+  gen:()=>!HZ,
+  rowh:ROWH,
+  focus:()=>pos.natalya?{x:pos.natalya.x+W/2,y:pos.natalya.y}:null,
+  mm:()=>({nodes:T.nodes.filter(n=>pos[n.c]).map(n=>[pos[n.c].x,pos[n.c].y,W,NODEH,n.l==="me"?"--accent":"--"+n.l]),
+    links:HZ?[]:T.links.filter(([a,b])=>pos[a]&&pos[b]).map(([a,b])=>[pos[a].x+W/2,pos[a].y+NODEH,pos[b].x+W/2,pos[b].y,LINE_OF[b]==="me"?"--accent":"--"+LINE_OF[b]])}),
+  after:placeIcons
+});
 drawTree();
 
 /* ── карточка человека ── */
-const AVA=new Set(["yuri","yakov","anna_f","valentina","natalya","dmitry","alexander_d","nikita_d","anatoly","galina"]);
 function open(code){
   const b=BIO[code]; if(!b) return;
   let h=(AVA.has(code)?`<img class="ava" src="img/foto/ava_${code}.jpg" alt="">`:"")+`<h3>${b.t}</h3><div class="dmeta">${b.y||""}</div><ul class="tl">`;
